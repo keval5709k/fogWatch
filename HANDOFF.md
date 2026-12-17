@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 3 — DynamoDB storage and REST API (local mocked `boto3` implementation).
-- **Completed Work:** Implemented `storage.py` (`FogWatchTrips`, `FogWatchObservations`, conditional distinct writes, SHA-256 token hashing, GSI pagination), `api_handler.py` (`GET /health`, `/airports`, `/airports/{code}/weather`, `/airports/{code}/history`, `POST /trips`, `GET /trips/{id}`, `DELETE /trips/{id}`), trip validation in `validators.py`, and mocked tests in `test_storage_and_api.py`.
-- **Tests:** Mocked backend `unittest` — 21 passed, 0 failed. Actual AWS DynamoDB integration: **NOT YET TESTED**.
-- **Exact Next Action:** Execute **Phase 4 — Bedrock AI Guidance** per `ANTIGRAVITY_PROMPTS.md` (`ai_guidance.py`, `POST /airports/{code}/guidance`).
+- **Completed Phase:** Phase 4 — Bedrock AI guidance (mocked `bedrock-runtime` Converse + deterministic fallback).
+- **Completed Work:** Implemented `ai_guidance.py` (`generate_guidance`, `build_deterministic_guidance`, JSON schema validation), integrated `POST /airports/{code}/guidance` in `api_handler.py` using actual backend weather & risk, and added mocked tests in `test_ai_guidance.py`.
+- **Tests:** Mocked backend `unittest` — 29 passed, 0 failed. Actual AWS DynamoDB & Bedrock integrations: **NOT YET TESTED**.
+- **Exact Next Action:** Execute **Phase 5 — SNS email alerts and trip subscription** per `ANTIGRAVITY_PROMPTS.md` (`notifications.py`, SNS integration in `POST /trips`, mocked SNS tests).
 
 ---
 

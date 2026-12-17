@@ -4,6 +4,7 @@ import json
 import re
 from typing import Any, Optional
 
+from fogwatch.ai_guidance import generate_guidance
 from fogwatch.config import SUPPORTED_AIRPORTS, Config, load_config
 from fogwatch.risk_engine import assess_risk, calculate_trend
 from fogwatch.storage import FogWatchStorage
@@ -12,6 +13,7 @@ from fogwatch.weather import WeatherFetchError, fetch_metar
 
 _AIRPORT_WEATHER_RE = re.compile(r"^/airports/([^/]+)/weather$")
 _AIRPORT_HISTORY_RE = re.compile(r"^/airports/([^/]+)/history$")
+_AIRPORT_GUIDANCE_RE = re.compile(r"^/airports/([^/]+)/guidance$")
 _TRIP_ID_RE = re.compile(r"^/trips/([^/]+)$")
 
 AIRPORT_METADATA: tuple[dict[str, str], ...] = (
@@ -64,6 +66,7 @@ def handler(
     context: Any = None,
     storage: Optional[FogWatchStorage] = None,
     config: Optional[Config] = None,
+    bedrock_client: Optional[Any] = None,
 ) -> dict[str, Any]:
     """Handle API Gateway HTTP API v2 requests."""
     cfg = config or load_config()
@@ -156,6 +159,41 @@ def handler(
 
         observations = repo.get_airport_history(code, limit=48)
         return _response(200, {"airportCode": code, "observations": observations}, cfg, origin)
+
+    guidance_match = _AIRPORT_GUIDANCE_RE.match(path)
+    if method == "POST" and guidance_match:
+        try:
+            code = validate_airport_code(guidance_match.group(1))
+        except ValueError as exc:
+            return _response(400, {"error": str(exc)}, cfg, origin)
+
+        try:
+            metar = fetch_metar(code, cfg)
+        except WeatherFetchError as exc:
+            return _response(
+                503,
+                {
+                    "airportCode": code,
+                    "dataStatus": "unavailable",
+                    "error": str(exc),
+                },
+                cfg,
+                origin,
+            )
+
+        risk = assess_risk(metar, stale_threshold_minutes=cfg.stale_threshold_minutes)
+        guidance = generate_guidance(metar, risk, config=cfg, bedrock_client=bedrock_client)
+        return _response(
+            200,
+            {
+                **guidance,
+                "riskScore": risk.risk_score,
+                "riskLevel": risk.risk_level,
+                "dataStatus": risk.data_status,
+            },
+            cfg,
+            origin,
+        )
 
     if method == "POST" and path == "/trips":
         try:
