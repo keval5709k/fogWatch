@@ -325,6 +325,7 @@ Add mocked tests for valid response, malformed response, Bedrock failure and fal
 Do not change the risk engine or frontend. Update IMPLEMENTATION_STATUS.md and report the exact model environment variable required.
 
 Phase 5 — SNS email alerts and trip subscription
+**Status:** Completed
 Notifications
 
 Read PROJECT_SPEC.md and inspect existing backend. Implement Phase 5 only.

@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 from fogwatch.ai_guidance import generate_guidance
 from fogwatch.config import SUPPORTED_AIRPORTS, Config, load_config
+from fogwatch.notifications import subscribe_trip_email
 from fogwatch.risk_engine import assess_risk, calculate_trend
 from fogwatch.storage import FogWatchStorage
 from fogwatch.validators import validate_airport_code, validate_trip_payload
@@ -67,6 +68,7 @@ def handler(
     storage: Optional[FogWatchStorage] = None,
     config: Optional[Config] = None,
     bedrock_client: Optional[Any] = None,
+    sns_client: Optional[Any] = None,
 ) -> dict[str, Any]:
     """Handle API Gateway HTTP API v2 requests."""
     cfg = config or load_config()
@@ -203,8 +205,46 @@ def handler(
         except (json.JSONDecodeError, ValueError) as exc:
             return _response(400, {"error": str(exc)}, cfg, origin)
 
-        public_trip, manage_token = repo.create_trip(validated)
-        return _response(201, {"trip": public_trip, "manageToken": manage_token}, cfg, origin)
+        try:
+            public_trip, manage_token = repo.create_trip(validated)
+        except Exception:
+            return _response(500, {"error": "Unable to save trip."}, cfg, origin)
+
+        try:
+            sub = subscribe_trip_email(
+                validated["departureAirport"],
+                validated["email"],
+                config=cfg,
+                sns_client=sns_client,
+            )
+            sub_status = sub["snsSubscriptionStatus"] or "PENDING_CONFIRMATION"
+            repo.update_trip_sns_subscription(
+                public_trip["tripId"],
+                sub["snsSubscriptionArn"],
+                sub_status,
+            )
+            notification_message = (
+                "Check your email to confirm SNS alerts for your departure airport."
+                if sub_status == "PENDING_CONFIRMATION"
+                else "Email alerts confirmed."
+            )
+        except Exception:
+            sub_status = "FAILED"
+            notification_message = (
+                "Trip created, but email notification setup failed. Please try again later."
+            )
+
+        return _response(
+            201,
+            {
+                "trip": public_trip,
+                "manageToken": manage_token,
+                "notificationStatus": sub_status,
+                "notificationMessage": notification_message,
+            },
+            cfg,
+            origin,
+        )
 
     trip_match = _TRIP_ID_RE.match(path)
     if trip_match:

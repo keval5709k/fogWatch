@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 4 — Bedrock AI guidance (mocked `bedrock-runtime` Converse + deterministic fallback).
-- **Completed Work:** Implemented `ai_guidance.py` (`generate_guidance`, `build_deterministic_guidance`, JSON schema validation), integrated `POST /airports/{code}/guidance` in `api_handler.py` using actual backend weather & risk, and added mocked tests in `test_ai_guidance.py`.
-- **Tests:** Mocked backend `unittest` — 29 passed, 0 failed. Actual AWS DynamoDB & Bedrock integrations: **NOT YET TESTED**.
-- **Exact Next Action:** Execute **Phase 5 — SNS email alerts and trip subscription** per `ANTIGRAVITY_PROMPTS.md` (`notifications.py`, SNS integration in `POST /trips`, mocked SNS tests).
+- **Completed Phase:** Phase 5 — SNS email alerts and trip subscription (mocked SNS client).
+- **Completed Work:** Implemented `notifications.py` (`FogWatch-{ICAO}` topic creation/reuse, email subscription with `PENDING_CONFIRMATION` handling, structured comparison alert formatter, `publish_airport_alert`), trip-first persistence + `update_trip_sns_subscription` in `storage.py` & `api_handler.py` (preserving trip on SNS failure with HTTP 201 and strict public privacy), and mocked tests in `test_notifications.py`.
+- **Tests:** Mocked backend `unittest` — 35 passed, 0 failed. Actual AWS DynamoDB, Bedrock & SNS integrations: **NOT YET TESTED**.
+- **Exact Next Action:** Execute **Phase 6 — EventBridge background monitoring** per `ANTIGRAVITY_PROMPTS.md` (`monitor_handler.py`, GSI pagination, grouping by `departureAirport`, cooldown & severe escalation exception, conditional idempotency).
 
 ---
 

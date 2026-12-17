@@ -65,13 +65,12 @@ def hash_manage_token(token: str) -> str:
 
 
 def to_public_trip(item: dict[str, Any]) -> dict[str, Any]:
-    """Strip private fields (email, manageTokenHash, snsSubscriptionArn) from trip."""
+    """Strip private fields (email, manageTokenHash, SNS details) from trip."""
     public: dict[str, Any] = {
         "tripId": item["tripId"],
         "departureAirport": item["departureAirport"],
         "arrivalAirport": item["arrivalAirport"],
         "status": item["status"],
-        "snsSubscriptionStatus": item.get("snsSubscriptionStatus", "NOT_SUBSCRIBED"),
         "createdAt": item["createdAt"],
     }
     if item.get("flightNumber"):
@@ -163,7 +162,11 @@ class FogWatchStorage:
         return items[:limit]
 
     def create_trip(
-        self, validated_payload: dict[str, str], now: Optional[datetime] = None
+        self,
+        validated_payload: dict[str, str],
+        now: Optional[datetime] = None,
+        sns_subscription_arn: Optional[str] = None,
+        sns_subscription_status: str = "NOT_SUBSCRIBED",
     ) -> tuple[dict[str, Any], str]:
         """Create a trip record, returning (public_trip, raw_manage_token)."""
         ref_now = now or datetime.now(timezone.utc)
@@ -181,8 +184,8 @@ class FogWatchStorage:
             "email": validated_payload["email"],
             "status": "ACTIVE",
             "manageTokenHash": hash_manage_token(manage_token),
-            "snsSubscriptionArn": None,
-            "snsSubscriptionStatus": "NOT_SUBSCRIBED",
+            "snsSubscriptionArn": sns_subscription_arn,
+            "snsSubscriptionStatus": sns_subscription_status,
             "nextCheckAt": next_check_at,
             "lastAlertLevel": None,
             "lastAlertAt": None,
@@ -196,6 +199,22 @@ class FogWatchStorage:
 
         self.trips_table.put_item(Item=item)
         return to_public_trip(item), manage_token
+
+    def update_trip_sns_subscription(
+        self,
+        trip_id: str,
+        sns_subscription_arn: Optional[str],
+        sns_subscription_status: str,
+    ) -> None:
+        """Update internal SNS subscription ARN and status on an existing trip."""
+        self.trips_table.update_item(
+            Key={"tripId": trip_id},
+            UpdateExpression="SET snsSubscriptionArn = :arn, snsSubscriptionStatus = :status",
+            ExpressionAttributeValues={
+                ":arn": sns_subscription_arn,
+                ":status": sns_subscription_status,
+            },
+        )
 
     def get_trip(self, trip_id: str) -> Optional[dict[str, Any]]:
         """Retrieve a trip by ID without exposing private fields."""

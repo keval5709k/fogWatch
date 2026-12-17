@@ -33,6 +33,9 @@ class TestStorageAndApi(unittest.TestCase):
     def test_trip_creation_arrival_airport_and_privacy(self) -> None:
         dynamodb, trips_table, _ = _make_mock_dynamodb()
         storage = FogWatchStorage(config=load_config(), dynamodb_resource=dynamodb)
+        mock_sns = MagicMock()
+        mock_sns.create_topic.return_value = {"TopicArn": "arn:aws:sns:ap-south-1:123:FogWatch-VIDP"}
+        mock_sns.subscribe.return_value = {"SubscriptionArn": "pending confirmation"}
 
         resp = handler(
             {
@@ -49,6 +52,7 @@ class TestStorageAndApi(unittest.TestCase):
                 ),
             },
             storage=storage,
+            sns_client=mock_sns,
         )
         self.assertEqual(resp["statusCode"], 201)
         body = json.loads(resp["body"])
