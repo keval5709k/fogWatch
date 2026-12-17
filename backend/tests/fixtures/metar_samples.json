@@ -1,0 +1,23 @@
+{
+  "clear_vidp": {
+    "icaoId": "VIDP",
+    "obsTime": 1765972800,
+    "visib": "10+",
+    "wspd": 6,
+    "clouds": [],
+    "rawOb": "VIDP 171200Z 27006KT CAVOK 22/10 Q1016 NOSIG"
+  },
+  "fog_vidp": {
+    "icaoId": "VIDP",
+    "obsTime": 1765972800,
+    "visib": 0.25,
+    "wspd": 3,
+    "wgst": 36,
+    "wxString": "FG BR",
+    "clouds": [
+      { "cover": "BKN", "base": 150 },
+      { "cover": "OVC", "base": 400 }
+    ],
+    "rawOb": "VIDP 171200Z 00003G36KT 0400 FG BR BKN001 OVC004 10/10 Q1018"
+  }
+}

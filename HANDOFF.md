@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 1 — Project foundation and frontend shell.
-- **Completed Work:** Created `frontend/` (React, TypeScript, Vite, Tailwind v4, React Router, Recharts, Lucide React, typed API client, `.env.example`, dark navy dashboard shell), `backend/` (`fogwatch/config.py`, `requirements.txt`), `backend/tests/` (`test_config.py`), and `docs/architecture.md`.
-- **Tests:** Backend `test_config.py` (2/2 passed); frontend `npm run build` (`tsc -b && vite build`) passed.
-- **Exact Next Action:** Execute **Phase 2 — Weather provider and deterministic risk engine** per `ANTIGRAVITY_PROMPTS.md` (`weather.py`, `risk_engine.py`, `validators.py`, unit tests and fixtures).
+- **Completed Phase:** Phase 2 — Weather provider and deterministic risk engine.
+- **Completed Work:** Implemented `config.py`, `validators.py`, `weather.py` (stdlib HTTP, timeout, bounded retry, METAR normalization), `risk_engine.py` (deterministic scoring, freshness, confidence, distinct-timestamp trend), and unit tests + fixtures.
+- **Tests:** Backend `unittest` (`test_config.py`, `test_weather.py`, `test_risk_engine.py`) — 16 passed, 0 failed.
+- **Exact Next Action:** Execute **Phase 3 — DynamoDB storage and REST API** per `ANTIGRAVITY_PROMPTS.md` (`storage.py`, `api_handler.py`, mocked `boto3` tests).
 
 ---
 
