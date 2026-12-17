@@ -249,6 +249,7 @@ Tests:
 Use unittest and no AWS credentials. Run all tests, fix failures, update IMPLEMENTATION_STATUS.md. Do not modify frontend.
 
 Phase 3 — DynamoDB storage and REST API
+**Status:** Completed
 Backend API
 
 Read PROJECT_SPEC.md and inspect existing code. Implement Phase 3 only.
