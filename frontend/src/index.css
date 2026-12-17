@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #060d1a;
+  --color-navy-900: #0b1526;
+  --color-navy-800: #112038;
+  --color-navy-700: #1b3152;
+  --color-sky-accent: #38bdf8;
+  --color-risk-low: #22c55e;
+  --color-risk-moderate: #eab308;
+  --color-risk-high: #f97316;
+  --color-risk-severe: #ef4444;
+}
+
+:root {
+  color-scheme: dark;
+}

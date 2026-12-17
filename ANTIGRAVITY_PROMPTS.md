@@ -161,6 +161,7 @@ Confirm completion briefly.
 
 
 Phase 1 — Project foundation and frontend shell
+**Status:** Completed
 Frontend foundation
 
 Read PROJECT_SPEC.md and IMPLEMENTATION_STATUS.md.

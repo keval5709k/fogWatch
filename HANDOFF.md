@@ -1,18 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 0 — Establish the project specification (`PROJECT_SPEC.md`, `IMPLEMENTATION_STATUS.md`, `ANTIGRAVITY_PROMPTS.md`, `HANDOFF.md`).
-- **Tests:** None yet (no application code exists).
-- **Exact Next Action:** Execute **Phase 1 — Project foundation and frontend shell** per `ANTIGRAVITY_PROMPTS.md` (create `frontend/`, `backend/`, `backend/tests/`, `docs/`).
-
----
-
-# FogWatch — Handoff
-
-## Current State
-- **Completed Phase:** Phase 0 — Establish the project specification (`PROJECT_SPEC.md`, `IMPLEMENTATION_STATUS.md`, `ANTIGRAVITY_PROMPTS.md`, `HANDOFF.md`).
-- **Tests:** None yet (no application code exists).
-- **Exact Next Action:** Execute **Phase 1 — Project foundation and frontend shell** per `ANTIGRAVITY_PROMPTS.md` (create `frontend/`, `backend/`, `backend/tests/`, `docs/`).
+- **Completed Phase:** Phase 1 — Project foundation and frontend shell.
+- **Completed Work:** Created `frontend/` (React, TypeScript, Vite, Tailwind v4, React Router, Recharts, Lucide React, typed API client, `.env.example`, dark navy dashboard shell), `backend/` (`fogwatch/config.py`, `requirements.txt`), `backend/tests/` (`test_config.py`), and `docs/architecture.md`.
+- **Tests:** Backend `test_config.py` (2/2 passed); frontend `npm run build` (`tsc -b && vite build`) passed.
+- **Exact Next Action:** Execute **Phase 2 — Weather provider and deterministic risk engine** per `ANTIGRAVITY_PROMPTS.md` (`weather.py`, `risk_engine.py`, `validators.py`, unit tests and fixtures).
 
 ---
 
