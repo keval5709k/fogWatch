@@ -1,3 +1,21 @@
+# FogWatch — Handoff
+
+## Current State
+- **Completed Phase:** Phase 0 — Establish the project specification (`PROJECT_SPEC.md`, `IMPLEMENTATION_STATUS.md`, `ANTIGRAVITY_PROMPTS.md`, `HANDOFF.md`).
+- **Tests:** None yet (no application code exists).
+- **Exact Next Action:** Execute **Phase 1 — Project foundation and frontend shell** per `ANTIGRAVITY_PROMPTS.md` (create `frontend/`, `backend/`, `backend/tests/`, `docs/`).
+
+---
+
+# FogWatch — Handoff
+
+## Current State
+- **Completed Phase:** Phase 0 — Establish the project specification (`PROJECT_SPEC.md`, `IMPLEMENTATION_STATUS.md`, `ANTIGRAVITY_PROMPTS.md`, `HANDOFF.md`).
+- **Tests:** None yet (no application code exists).
+- **Exact Next Action:** Execute **Phase 1 — Project foundation and frontend shell** per `ANTIGRAVITY_PROMPTS.md` (create `frontend/`, `backend/`, `backend/tests/`, `docs/`).
+
+---
+
 HANDOFF REQUIREMENT:
 
 Before finishing this phase, update:

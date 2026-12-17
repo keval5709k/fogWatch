@@ -1,7 +1,8 @@
 # FogWatch — Implementation Status
 
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 0 — Specification & Planning
+**Current Phase:** Phase 0 — Project Specification (Completed)  
+**Next Phase:** Phase 1 — Project foundation and frontend shell
 
 ---
 
@@ -9,14 +10,16 @@
 
 | Phase | Description | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | Project specification (`PROJECT_SPEC.md`) & status tracking | **Done** | Specification established; no code generated yet |
-| **Phase 1** | Shared weather client, METAR parser & deterministic risk engine | Pending | — |
-| **Phase 2** | DynamoDB schema, trip & observation repositories, unit tests | Pending | — |
-| **Phase 3** | API Lambda handlers, Bedrock guidance & input validation | Pending | — |
-| **Phase 4** | EventBridge background monitor & SNS alerting/cooldowns | Pending | — |
-| **Phase 5** | AWS infrastructure & deployment configuration (`ap-south-1`) | Pending | — |
-| **Phase 6** | React + TypeScript + Vite frontend & API integration | Pending | — |
-| **Phase 7** | End-to-end verification, security review & final checks | Pending | — |
+| **Phase 0** | Establish the project specification (`PROJECT_SPEC.md`) | **Done** | Specification established; no application code yet |
+| **Phase 1** | Project foundation and frontend shell | Pending | — |
+| **Phase 2** | Weather provider and deterministic risk engine | Pending | — |
+| **Phase 3** | DynamoDB storage and REST API | Pending | — |
+| **Phase 4** | Bedrock AI guidance | Pending | — |
+| **Phase 5** | SNS email alerts and trip subscription | Pending | — |
+| **Phase 6** | EventBridge background monitoring | Pending | — |
+| **Phase 7** | Complete frontend and API integration | Pending | — |
+| **Phase 8** | Deployment preparation | Pending | — |
+| **Phase 9** | Final integration audit and submission polish | Pending | — |
 
 ---
 
