@@ -257,3 +257,102 @@ class FogWatchStorage:
             kwargs["ExclusiveStartKey"] = last_key
 
         return items
+
+    def update_trip_next_check(self, trip_id: str, next_check_at: str) -> bool:
+        """Advance nextCheckAt only if the trip still exists and is ACTIVE."""
+        try:
+            self.trips_table.update_item(
+                Key={"tripId": trip_id},
+                UpdateExpression="SET nextCheckAt = :next",
+                ConditionExpression="attribute_exists(tripId) AND #st = :active",
+                ExpressionAttributeNames={"#st": "status"},
+                ExpressionAttributeValues={":next": next_check_at, ":active": "ACTIVE"},
+            )
+            return True
+        except ClientError as exc:
+            resp = getattr(exc, "response", None)
+            if (
+                isinstance(resp, dict)
+                and resp.get("Error", {}).get("Code") == "ConditionalCheckFailedException"
+            ):
+                return False
+            raise
+
+    def get_latest_alert_state(self, airport_code: str) -> Optional[dict[str, Any]]:
+        """Retrieve latest alert cooldown metadata for an airport."""
+        resp = self.observations_table.get_item(
+            Key={"airportCode": f"ALERT_LATEST#{airport_code}", "observedAt": "STATE"}
+        )
+        item = resp.get("Item")
+        return _from_dynamodb(item) if item else None
+
+    def claim_alert_delivery(
+        self,
+        airport_code: str,
+        observed_at: str,
+        now: datetime,
+        lease_seconds: int = 300,
+    ) -> bool:
+        """Atomically claim alert delivery if unclaimed, FAILED, or IN_PROGRESS lease expired."""
+        expires_at = int((now + timedelta(days=OBSERVATION_RETENTION_DAYS)).timestamp())
+        lease_cutoff = (now - timedelta(seconds=lease_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        try:
+            self.observations_table.put_item(
+                Item={
+                    "airportCode": f"ALERT#{airport_code}",
+                    "observedAt": observed_at,
+                    "deliveryStatus": "IN_PROGRESS",
+                    "claimedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "expiresAt": expires_at,
+                },
+                ConditionExpression=(
+                    "(attribute_not_exists(airportCode) AND attribute_not_exists(observedAt)) "
+                    "OR deliveryStatus = :failed "
+                    "OR (deliveryStatus = :in_progress AND claimedAt <= :cutoff)"
+                ),
+                ExpressionAttributeValues={
+                    ":failed": "FAILED",
+                    ":in_progress": "IN_PROGRESS",
+                    ":cutoff": lease_cutoff,
+                },
+            )
+            return True
+        except ClientError as exc:
+            resp = getattr(exc, "response", None)
+            if isinstance(resp, dict) and resp.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return False
+            raise
+
+    def mark_alert_failed(self, airport_code: str, observed_at: str) -> None:
+        """Mark alert delivery as FAILED so subsequent retries can recover."""
+        self.observations_table.update_item(
+            Key={"airportCode": f"ALERT#{airport_code}", "observedAt": observed_at},
+            UpdateExpression="SET deliveryStatus = :failed",
+            ExpressionAttributeValues={":failed": "FAILED"},
+        )
+
+    def mark_alert_sent(
+        self, airport_code: str, observed_at: str, risk_level: str, now: datetime
+    ) -> None:
+        """Mark alert delivery SENT and best-effort update airport cooldown state."""
+        sent_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        expires_at = int((now + timedelta(days=OBSERVATION_RETENTION_DAYS)).timestamp())
+        self.observations_table.update_item(
+            Key={"airportCode": f"ALERT#{airport_code}", "observedAt": observed_at},
+            UpdateExpression="SET deliveryStatus = :sent, sentAt = :sent_at",
+            ExpressionAttributeValues={":sent": "SENT", ":sent_at": sent_at},
+        )
+        try:
+            self.observations_table.put_item(
+                Item={
+                    "airportCode": f"ALERT_LATEST#{airport_code}",
+                    "observedAt": "STATE",
+                    "lastAlertAt": sent_at,
+                    "lastAlertLevel": risk_level,
+                    "lastObservedAt": observed_at,
+                    "expiresAt": expires_at,
+                }
+            )
+        except Exception:
+            # Cooldown-state write failure must not revert confirmed SENT delivery
+            pass

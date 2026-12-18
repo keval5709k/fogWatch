@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 5 — SNS email alerts and trip subscription (mocked SNS client).
-- **Completed Work:** Implemented `notifications.py` (`FogWatch-{ICAO}` topic creation/reuse, email subscription with `PENDING_CONFIRMATION` handling, structured comparison alert formatter, `publish_airport_alert`), trip-first persistence + `update_trip_sns_subscription` in `storage.py` & `api_handler.py` (preserving trip on SNS failure with HTTP 201 and strict public privacy), and mocked tests in `test_notifications.py`.
-- **Tests:** Mocked backend `unittest` — 35 passed, 0 failed. Actual AWS DynamoDB, Bedrock & SNS integrations: **NOT YET TESTED**.
-- **Exact Next Action:** Execute **Phase 6 — EventBridge background monitoring** per `ANTIGRAVITY_PROMPTS.md` (`monitor_handler.py`, GSI pagination, grouping by `departureAirport`, cooldown & severe escalation exception, conditional idempotency).
+- **Completed Phase:** Phase 6 — EventBridge background monitoring (mocked DynamoDB/SNS/weather).
+- **Completed Work:** Implemented `monitor_handler.py` (GSI pagination, grouping by `departureAirport`, single METAR fetch per airport, freshness guard, distinct observation persistence, 60-min cooldown with Severe escalation exception, `ALERT#{ICAO}` conditional claim/recovery, `nextCheckAt` updates, airport failure isolation) and `test_monitor_handler.py`.
+- **Tests:** Mocked backend `unittest` — 44 passed, 0 failed. Actual AWS DynamoDB, Bedrock, SNS & EventBridge integrations: **NOT YET TESTED**.
+- **Exact Next Action:** Execute **Phase 7 — Complete frontend and API integration** per `ANTIGRAVITY_PROMPTS.md`.
 
 ---
 

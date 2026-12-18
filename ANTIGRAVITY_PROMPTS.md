@@ -358,6 +358,7 @@ Add mocked SNS tests for topic creation, subscription, pending confirmation and 
 Update IMPLEMENTATION_STATUS.md.
 
 Phase 6 — EventBridge background monitoring
+**Status:** Completed
 Critical integration
 This phase turns FogWatch into an actual monitoring application. Pay special attention to idempotency.
 
