@@ -1,7 +1,28 @@
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+backend/.venv/
+.venv/
+backend/dist/
+*.zip
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+.vite/
+
+# Environment & Secrets
 .env
 .env.*
 !.env.example
-backend/.venv/
-backend/tests/*.pyc
+*.pem
+*.key
+aws-credentials*
+.aws/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

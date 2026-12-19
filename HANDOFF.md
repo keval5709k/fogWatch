@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 7 — Complete frontend and API integration.
-- **Completed Work:** Completed `frontend/src/types/api.ts`, `DashboardPage.tsx` (historical risk timeline centerpiece, airport selector, trend, freshness, measurements, Bedrock guidance, explicit states), `TripSetupPage.tsx` (departure/arrival validation, private `sessionStorage` manage token, shareable link), and `TripStatusPage.tsx` (shareable trip view, departure risk/history, no email/token exposure).
-- **Tests:** Mocked backend `unittest` — 44 passed, 0 failed; `cd frontend && npm run build` passed (0 errors). Actual AWS integrations: **NOT YET TESTED**.
-- **Exact Next Action:** Execute **Phase 8 — Deployment preparation** per `ANTIGRAVITY_PROMPTS.md` (`amplify.yml`, `.gitignore`, `docs/deployment.md`, `docs/api.md`, `docs/testing.md`, Lambda ZIP packaging instructions).
+- **Completed Phase:** Phase 8 — Deployment preparation (local; no AWS resources created).
+- **Completed Work:** Added `backend/scripts/package_lambdas.sh` (flat `fogwatch/` ZIPs for `fogwatch.api_handler.handler` and `fogwatch.monitor_handler.handler`), `amplify.yml` (`npm ci && npm run build`), root `.gitignore`, `docs/deployment.md`, `docs/api.md`, and `docs/testing.md`.
+- **Tests:** Backend `unittest` (`backend/.venv`) — 44 passed, 0 failed; frontend `npm run build` passed (1.14s); Lambda ZIP layouts verified. Actual AWS integrations: **NOT YET TESTED**.
+- **Exact Next Action:** Execute **Phase 9 — Final integration audit and submission polish** per `ANTIGRAVITY_PROMPTS.md` (and/or perform manual AWS Console deployment using `docs/deployment.md`).
 
 ---
 
