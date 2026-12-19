@@ -1,10 +1,10 @@
 # FogWatch — Handoff
 
 ## Current State
-- **Completed Phase:** Phase 6 — EventBridge background monitoring (mocked DynamoDB/SNS/weather).
-- **Completed Work:** Implemented `monitor_handler.py` (GSI pagination, grouping by `departureAirport`, single METAR fetch per airport, freshness guard, distinct observation persistence, 60-min cooldown with Severe escalation exception, `ALERT#{ICAO}` conditional claim/recovery, `nextCheckAt` updates, airport failure isolation) and `test_monitor_handler.py`.
-- **Tests:** Mocked backend `unittest` — 44 passed, 0 failed. Actual AWS DynamoDB, Bedrock, SNS & EventBridge integrations: **NOT YET TESTED**.
-- **Exact Next Action:** Execute **Phase 7 — Complete frontend and API integration** per `ANTIGRAVITY_PROMPTS.md`.
+- **Completed Phase:** Phase 7 — Complete frontend and API integration.
+- **Completed Work:** Completed `frontend/src/types/api.ts`, `DashboardPage.tsx` (historical risk timeline centerpiece, airport selector, trend, freshness, measurements, Bedrock guidance, explicit states), `TripSetupPage.tsx` (departure/arrival validation, private `sessionStorage` manage token, shareable link), and `TripStatusPage.tsx` (shareable trip view, departure risk/history, no email/token exposure).
+- **Tests:** Mocked backend `unittest` — 44 passed, 0 failed; `cd frontend && npm run build` passed (0 errors). Actual AWS integrations: **NOT YET TESTED**.
+- **Exact Next Action:** Execute **Phase 8 — Deployment preparation** per `ANTIGRAVITY_PROMPTS.md` (`amplify.yml`, `.gitignore`, `docs/deployment.md`, `docs/api.md`, `docs/testing.md`, Lambda ZIP packaging instructions).
 
 ---
 

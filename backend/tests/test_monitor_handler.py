@@ -13,7 +13,15 @@ OBS_TS = "2026-12-18T05:45:00Z"
 
 class _CondFailed(ClientError):
     def __init__(self) -> None:
-        super().__init__("ConditionalCheckFailedException")
+        super().__init__(
+            {
+                "Error": {
+                    "Code": "ConditionalCheckFailedException",
+                    "Message": "Exists"
+                }
+            },
+            "PutItem"
+        )
         self.response = {"Error": {"Code": "ConditionalCheckFailedException", "Message": "Exists"}}
 
 

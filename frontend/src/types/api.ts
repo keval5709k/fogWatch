@@ -18,6 +18,7 @@ export interface WeatherObservation {
   riskScore: number | null;
   riskLevel: RiskLevel | null;
   trend?: 'improving' | 'stable' | 'deteriorating' | 'unknown';
+  confidence?: 'high' | 'medium' | 'low';
   rawMetar: string | null;
   dataStatus: DataStatus;
 }
@@ -34,6 +35,9 @@ export interface GuidanceResponse {
   recommendations: string[];
   disclaimer: string;
   source: 'bedrock' | 'deterministic';
+  riskScore?: number | null;
+  riskLevel?: RiskLevel | null;
+  dataStatus?: DataStatus;
 }
 
 export interface CreateTripRequest {
@@ -51,13 +55,14 @@ export interface TripRecord {
   flightNumber?: string;
   flightDate?: string;
   status: string;
-  snsSubscriptionStatus: string;
   createdAt: string;
 }
 
 export interface CreateTripResponse {
   trip: TripRecord;
   manageToken: string;
+  notificationStatus: string;
+  notificationMessage: string;
 }
 
 export const SUPPORTED_AIRPORTS: AirportInfo[] = [

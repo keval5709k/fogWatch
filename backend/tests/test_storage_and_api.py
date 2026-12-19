@@ -13,7 +13,15 @@ from fogwatch.weather import NormalizedMetar, WeatherFetchError
 
 class _FakeConditionalError(ClientError):
     def __init__(self) -> None:
-        super().__init__("ConditionalCheckFailedException")
+        super().__init__(
+            {
+                "Error": {
+                    "Code": "ConditionalCheckFailedException",
+                    "Message": "Exists"
+                }
+            },
+            "PutItem"
+        )
         self.response = {"Error": {"Code": "ConditionalCheckFailedException", "Message": "Exists"}}
 
 

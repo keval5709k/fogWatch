@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Area,
   AreaChart,
@@ -9,29 +9,61 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Activity, Clock, Eye, Wind } from 'lucide-react';
+import {
+  Activity,
+  BellRing,
+  Clock,
+  Cloud,
+  CloudFog,
+  Eye,
+  Minus,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  Wind,
+} from 'lucide-react';
 import { DataState } from '../components/DataState';
 import { ApiError, api } from '../services/api';
 import {
   SUPPORTED_AIRPORTS,
+  type GuidanceResponse,
+  type RiskLevel,
   type WeatherObservation,
 } from '../types/api';
 
 type LoadStatus = 'loading' | 'ready' | 'unavailable' | 'error';
 
+function riskBadgeClass(level: RiskLevel | null | undefined): string {
+  switch (level) {
+    case 'Severe':
+      return 'bg-rose-500/15 text-rose-300 ring-rose-500/40';
+    case 'High':
+      return 'bg-orange-500/15 text-orange-300 ring-orange-500/40';
+    case 'Moderate':
+      return 'bg-amber-500/15 text-amber-300 ring-amber-500/40';
+    case 'Low':
+      return 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40';
+    default:
+      return 'bg-slate-500/15 text-slate-300 ring-slate-500/40';
+  }
+}
+
 export function DashboardPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const airportCode = (code ?? 'VIDP').toUpperCase();
-  const isSupported = SUPPORTED_AIRPORTS.some((a) => a.code === airportCode);
+  const airport = SUPPORTED_AIRPORTS.find((a) => a.code === airportCode);
 
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [latest, setLatest] = useState<WeatherObservation | null>(null);
   const [history, setHistory] = useState<WeatherObservation[]>([]);
+  const [guidance, setGuidance] = useState<GuidanceResponse | null>(null);
+  const [guidanceLoading, setGuidanceLoading] = useState(false);
+  const [guidanceError, setGuidanceError] = useState('');
 
   const loadDashboard = useCallback(async () => {
-    if (!isSupported) {
+    if (!airport) {
       setStatus('error');
       setErrorMessage(`Unsupported airport code: ${airportCode}.`);
       return;
@@ -39,6 +71,8 @@ export function DashboardPage() {
 
     setStatus('loading');
     setErrorMessage('');
+    setGuidance(null);
+    setGuidanceError('');
 
     try {
       const [weatherRes, historyRes] = await Promise.all([
@@ -48,6 +82,18 @@ export function DashboardPage() {
       setLatest(weatherRes);
       setHistory(historyRes.observations);
       setStatus('ready');
+
+      setGuidanceLoading(true);
+      try {
+        const guidanceRes = await api.postAirportGuidance(airportCode);
+        setGuidance(guidanceRes);
+      } catch (gErr) {
+        setGuidanceError(
+          gErr instanceof Error ? gErr.message : 'Unable to generate AI guidance.',
+        );
+      } finally {
+        setGuidanceLoading(false);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.code === 'UNCONFIGURED') {
         setStatus('unavailable');
@@ -57,16 +103,30 @@ export function DashboardPage() {
         setErrorMessage(err instanceof Error ? err.message : 'Failed to load airport data.');
       }
     }
-  }, [airportCode, isSupported]);
+  }, [airport, airportCode]);
 
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
 
-  const timelineData = history.map((obs) => ({
-    time: obs.observedAt ? new Date(obs.observedAt).toISOString().slice(11, 16) + 'Z' : '—',
+  const orderedHistory = [...history].sort((a, b) =>
+    (a.observedAt ?? '').localeCompare(b.observedAt ?? ''),
+  );
+  const timelineData = orderedHistory.map((obs) => ({
+    time: obs.observedAt ? obs.observedAt.slice(11, 16) + 'Z' : '—',
+    fullTime: obs.observedAt ?? 'Unknown',
     riskScore: obs.riskScore,
+    visibility: obs.visibility,
   }));
+
+  const trendIcon =
+    latest?.trend === 'deteriorating' ? (
+      <TrendingUp className="h-4 w-4 text-rose-400" />
+    ) : latest?.trend === 'improving' ? (
+      <TrendingDown className="h-4 w-4 text-emerald-400" />
+    ) : (
+      <Minus className="h-4 w-4 text-slate-400" />
+    );
 
   return (
     <div className="space-y-6">
@@ -75,30 +135,43 @@ export function DashboardPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
             Airport Disruption Dashboard
           </p>
-          <h1 className="text-2xl font-bold text-white">{airportCode}</h1>
+          <h1 className="text-2xl font-bold text-white">
+            {airportCode} {airport ? `— ${airport.city}` : ''}
+          </h1>
+          {airport && <p className="text-xs text-slate-400">{airport.name}</p>}
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-300">
-          <span>Airport</span>
-          <select
-            value={isSupported ? airportCode : 'VIDP'}
-            onChange={(e) => navigate(`/airports/${e.target.value}`)}
-            className="rounded-lg border border-navy-700 bg-navy-900 px-3 py-2 text-sm font-medium text-white outline-none focus:border-sky-400"
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <span className="sr-only">Select airport</span>
+            <select
+              aria-label="Select airport"
+              value={airport ? airportCode : 'VIDP'}
+              onChange={(e) => navigate(`/airports/${e.target.value}`)}
+              className="rounded-lg border border-navy-700 bg-navy-900 px-3 py-2 text-sm font-medium text-white outline-none focus:border-sky-400"
+            >
+              {SUPPORTED_AIRPORTS.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.code} — {item.city}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Link
+            to={`/trips/new?from=${airportCode}`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-sm font-semibold text-navy-950 transition hover:bg-sky-400"
           >
-            {SUPPORTED_AIRPORTS.map((airport) => (
-              <option key={airport.code} value={airport.code}>
-                {airport.code} — {airport.city}
-              </option>
-            ))}
-          </select>
-        </label>
+            <BellRing className="h-4 w-4" />
+            Monitor Trip
+          </Link>
+        </div>
       </div>
 
       {status === 'loading' && (
         <DataState
           variant="loading"
           title={`Loading ${airportCode} telemetry`}
-          description="Fetching latest METAR observation and historical risk timeline."
+          description="Fetching latest METAR observation, historical risk timeline, and guidance."
         />
       )}
 
@@ -123,96 +196,191 @@ export function DashboardPage() {
         <DataState
           variant="stale"
           title="Stale weather observation"
-          description="The latest available METAR observation is older than the freshness threshold."
+          description="The latest available METAR observation is older than the 90-minute freshness threshold."
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Risk Timeline — centerpiece, largest visual element */}
-        <section className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-white">Historical Risk Timeline</h2>
-              <p className="text-xs text-slate-400">
-                Deterministic disruption score (0–100) across distinct METAR timestamps
-              </p>
+      {status === 'ready' && latest?.dataStatus === 'incomplete' && (
+        <DataState
+          variant="stale"
+          title="Incomplete METAR telemetry"
+          description="One or more measurements are missing and marked unknown (never treated as zero)."
+        />
+      )}
+
+      {/* Centerpiece: Historical Risk Timeline */}
+      <section className="rounded-2xl border border-navy-800 bg-navy-900/80 p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-white">Historical Risk Timeline</h2>
+            <p className="text-xs text-slate-400">
+              Deterministic disruption score (0–100) across distinct DynamoDB METAR timestamps
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Activity className="h-4 w-4 text-sky-400" />
+            <span>{timelineData.length} observations</span>
+          </div>
+        </div>
+
+        <div className="h-88 w-full">
+          {status === 'ready' && timelineData.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={timelineData}>
+                <defs>
+                  <linearGradient id="riskFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1b3152" />
+                <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} />
+                <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={12} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0b1526',
+                    borderColor: '#1b3152',
+                    color: '#f1f5f9',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="riskScore"
+                  name="Risk Score"
+                  stroke="#38bdf8"
+                  fill="url(#riskFill)"
+                  strokeWidth={2.5}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-navy-700 text-sm text-slate-400">
+              No historical risk observations available.
             </div>
-            <Activity className="h-5 w-5 text-sky-400" />
+          )}
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Current Risk & Trend */}
+        <div className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs uppercase tracking-wider text-slate-400">Current Risk</p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${riskBadgeClass(latest?.riskLevel)}`}
+            >
+              {latest?.riskLevel ?? 'Unavailable'}
+            </span>
           </div>
 
-          <div className="h-80 w-full">
-            {status === 'ready' && timelineData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={timelineData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1b3152" />
-                  <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} />
-                  <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={12} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#0b1526',
-                      borderColor: '#1b3152',
-                      color: '#f1f5f9',
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="riskScore"
-                    stroke="#38bdf8"
-                    fill="#38bdf8"
-                    fillOpacity={0.2}
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-navy-700 text-sm text-slate-400">
-                No historical risk observations available.
-              </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-5xl font-bold text-white">{latest?.riskScore ?? '—'}</span>
+            <span className="text-sm text-slate-400">/ 100</span>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-navy-800 pt-3 text-xs">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              {trendIcon}
+              Trend: <strong className="capitalize text-white">{latest?.trend ?? 'unknown'}</strong>
+            </span>
+            <span className="text-slate-400">
+              Freshness: <strong className="capitalize text-slate-200">{latest?.dataStatus ?? 'unavailable'}</strong>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Clock className="h-3.5 w-3.5" />
+            <span>Observed: {latest?.observedAt ?? 'Unavailable'}</span>
+          </div>
+        </div>
+
+        {/* Weather Measurements & Factor Caps */}
+        <div className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5 space-y-3">
+          <p className="text-xs uppercase tracking-wider text-slate-400">
+            METAR Measurements & Factor Weights
+          </p>
+          <div className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2 text-slate-300">
+              <Eye className="h-4 w-4 text-sky-400" />
+              Visibility (max 45 pts)
+            </span>
+            <span className="font-mono text-white">
+              {latest?.visibility != null ? `${latest.visibility} km` : 'Unknown'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2 text-slate-300">
+              <CloudFog className="h-4 w-4 text-sky-400" />
+              Phenomena (max 25 pts)
+            </span>
+            <span className="font-mono text-white">{latest?.weather ?? 'None'}</span>
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2 text-slate-300">
+              <Cloud className="h-4 w-4 text-sky-400" />
+              Cloud Ceiling (max 20 pts)
+            </span>
+            <span className="font-mono text-white">
+              {latest?.cloudCeiling != null ? `${latest.cloudCeiling} ft` : 'No ceiling / Unknown'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2 text-slate-300">
+              <Wind className="h-4 w-4 text-sky-400" />
+              Wind / Gust (max 10 pts)
+            </span>
+            <span className="font-mono text-white">
+              {latest?.windSpeed != null ? `${latest.windSpeed} kt` : 'Unknown'}
+              {latest?.windGust != null ? ` / G${latest.windGust} kt` : ''}
+            </span>
+          </div>
+          {latest?.rawMetar && (
+            <p className="mt-2 rounded-lg bg-navy-950 p-2 font-mono text-[11px] text-slate-400 break-all">
+              {latest.rawMetar}
+            </p>
+          )}
+        </div>
+
+        {/* Bedrock AI Explanation */}
+        <div className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-sky-400">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Weather Guidance
+            </p>
+            {guidance && (
+              <span className="rounded bg-navy-800 px-2 py-0.5 text-[10px] uppercase text-slate-300">
+                {guidance.source}
+              </span>
             )}
           </div>
-        </section>
 
-        {/* Right summary column */}
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5">
-            <p className="text-xs uppercase tracking-wider text-slate-400">Current Risk</p>
-            <div className="mt-2 flex items-baseline gap-3">
-              <span className="text-4xl font-bold text-white">
-                {latest?.riskScore ?? '—'}
-              </span>
-              <span className="text-sm font-medium text-slate-300">
-                {latest?.riskLevel ?? 'Unavailable'}
-              </span>
+          {guidanceLoading && <p className="text-sm text-slate-400">Generating explanation...</p>}
+          {guidanceError && <p className="text-sm text-rose-400">{guidanceError}</p>}
+          {guidance && (
+            <div className="space-y-2.5 text-sm">
+              <p className="font-medium text-white">{guidance.summary}</p>
+              <ul className="list-disc space-y-1 pl-4 text-xs text-slate-300">
+                {guidance.reasons.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ul>
+              <ul className="list-disc space-y-1 pl-4 text-xs text-sky-200">
+                {guidance.recommendations.map((rec, i) => (
+                  <li key={i}>{rec}</li>
+                ))}
+              </ul>
+              <p className="border-t border-navy-800 pt-2 text-[11px] text-slate-400">
+                {guidance.disclaimer}
+              </p>
             </div>
-            <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
-              <Clock className="h-3.5 w-3.5" />
-              <span>Observed: {latest?.observedAt ?? 'Unavailable'}</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-navy-800 bg-navy-900/80 p-5 space-y-3">
-            <p className="text-xs uppercase tracking-wider text-slate-400">Measurements</p>
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2 text-slate-300">
-                <Eye className="h-4 w-4 text-sky-400" />
-                Visibility
-              </span>
-              <span className="font-mono text-white">
-                {latest?.visibility != null ? `${latest.visibility} km` : 'Unknown'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2 text-slate-300">
-                <Wind className="h-4 w-4 text-sky-400" />
-                Wind / Gust
-              </span>
-              <span className="font-mono text-white">
-                {latest?.windSpeed != null ? `${latest.windSpeed} kt` : 'Unknown'}
-                {latest?.windGust != null ? ` / G${latest.windGust}` : ''}
-              </span>
-            </div>
-          </div>
-        </aside>
+          )}
+          {!guidanceLoading && !guidance && !guidanceError && (
+            <p className="text-xs text-slate-400">
+              Guidance appears automatically when live airport telemetry is loaded.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
