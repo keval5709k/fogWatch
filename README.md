@@ -51,4 +51,5 @@ Produces flat-root archives for `fogwatch.api_handler.handler` and `fogwatch.mon
 - **AWS deployment (`ap-south-1`):** Complete. Production API, Amplify, DynamoDB, SNS confirmation emails, EventBridge monitoring, and protected trip deletion verified.
 - **CloudWatch:** Zero reported Lambda errors in the last-hour check. Free Plan: **$180 remaining**.
 - **Bedrock:** Blocked by account restrictions; deterministic Risk Guidance fallback works.
+- **Passenger UX:** The airport dashboard includes live, data-status-aware “Before You Leave Home” guidance and a direct trip-notification link.
 - **Not verified / deferred:** Actual weather-triggered email delivery; shared SNS subscription cleanup remains manual; timeline synchronization, trend verification, and chart spacing are deferred.

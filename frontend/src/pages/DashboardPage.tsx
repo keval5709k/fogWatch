@@ -48,6 +48,46 @@ function riskBadgeClass(level: RiskLevel | null | undefined): string {
   }
 }
 
+function leaveHomeGuidance(latest: WeatherObservation | null) {
+  if (!latest || ['stale', 'incomplete', 'unavailable'].includes(latest.dataStatus) || !latest.riskLevel) {
+    return {
+      headline: 'Check official flight status',
+      explanation: latest?.dataStatus === 'stale'
+        ? 'The latest METAR observation is stale and may not reflect current airport conditions.'
+        : 'Current airport weather information is unavailable or incomplete for travel guidance.',
+      action: 'Confirm your flight status with your airline before leaving home. Follow your scheduled airport arrival time unless your airline advises otherwise.',
+      level: null,
+    };
+  }
+
+  const explanation = latest.weather
+    ? `Reported airport weather: ${latest.weather}.`
+    : latest.visibility != null
+      ? `METAR visibility is currently ${latest.visibility} km.`
+      : 'Current METAR conditions do not include a visibility value.';
+
+  const guidance = {
+    Low: {
+      headline: 'Continue your travel plans',
+      action: 'Continue with your scheduled airport arrival time and monitor airline updates.',
+    },
+    Moderate: {
+      headline: 'Check your flight before leaving',
+      action: 'Confirm your flight status with your airline before leaving home. Follow your scheduled airport arrival time unless your airline advises otherwise.',
+    },
+    High: {
+      headline: 'Contact your airline before leaving',
+      action: 'Contact your airline for current flight information, then follow your scheduled airport arrival time unless advised otherwise.',
+    },
+    Severe: {
+      headline: 'Seek official airline guidance urgently',
+      action: 'Seek official airline guidance urgently and follow your scheduled airport arrival time unless the airline advises otherwise.',
+    },
+  } as const;
+
+  return { ...guidance[latest.riskLevel], explanation, level: latest.riskLevel };
+}
+
 export function DashboardPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
@@ -127,6 +167,7 @@ export function DashboardPage() {
     ) : (
       <Minus className="h-4 w-4 text-slate-400" />
     );
+  const leaveHome = leaveHomeGuidance(latest);
 
   return (
     <div className="space-y-6">
@@ -157,13 +198,6 @@ export function DashboardPage() {
               ))}
             </select>
           </label>
-          <Link
-            to={`/trips/new?from=${airportCode}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-sm font-semibold text-navy-950 transition hover:bg-sky-400"
-          >
-            <BellRing className="h-4 w-4" />
-            Monitor Trip
-          </Link>
         </div>
       </div>
 
@@ -206,6 +240,31 @@ export function DashboardPage() {
           title="Incomplete METAR telemetry"
           description="One or more measurements are missing and marked unknown (never treated as zero)."
         />
+      )}
+
+      {status === 'ready' && (
+        <section className="rounded-2xl border border-sky-500/30 bg-navy-900/80 p-5 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">Before You Leave Home</p>
+          <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold text-white">{leaveHome.headline}</h2>
+              <p className="text-sm text-slate-300">{leaveHome.explanation}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <span className="text-slate-400">Current visibility: <strong className="text-white">{latest?.visibility != null ? `${latest.visibility} km` : 'Unknown'}</strong></span>
+                <span className="text-slate-400">Disruption risk: <strong className={`ml-1 rounded-full px-2 py-0.5 ${riskBadgeClass(leaveHome.level)}`}>{leaveHome.level ?? 'Unknown'}</strong></span>
+              </div>
+              <p className="max-w-2xl text-sm text-slate-200"><span className="font-semibold text-white">Recommended action:</span> {leaveHome.action}</p>
+            </div>
+            <Link
+              to={`/trips/new?from=${airportCode}`}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2.5 text-sm font-semibold text-navy-950 transition hover:bg-sky-400"
+            >
+              <BellRing className="h-4 w-4" />
+              Notify me if risk increases
+            </Link>
+          </div>
+          <p className="mt-4 border-t border-navy-800 pt-3 text-xs text-slate-400">Weather-based guidance, not official flight status.</p>
+        </section>
       )}
 
       {/* Centerpiece: Historical Risk Timeline */}

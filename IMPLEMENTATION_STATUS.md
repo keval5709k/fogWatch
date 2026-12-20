@@ -20,6 +20,7 @@
 | **Phase 7** | Complete frontend and API integration | **Done** | Committed (`0846f10`); 5 pages, Risk Timeline centerpiece, local smoke tests passed |
 | **Phase 8** | Deployment preparation | **Done** | Committed (`aa93c32`); Lambda ZIP script, `amplify.yml`, `.gitignore`, `docs/` |
 | **Phase 9** | Final integration audit and submission polish | **Done** | Production API, Amplify, DynamoDB, SNS confirmation, EventBridge, and protected deletion verified |
+| **Submission UX** | Passenger leave-home guidance | **Done** | Live, data-status-aware recommendation and trip-notification CTA added without changing the timeline focus |
 
 ---
 

@@ -511,6 +511,8 @@ Phase 9 — Final integration audit and submission polish
 
 Production API, Amplify, DynamoDB, SNS confirmation emails, EventBridge monitoring, and protected trip deletion were verified; CloudWatch reported zero Lambda errors in the last-hour check, and $180 remains on the Free Plan. Bedrock is account-restricted, so Risk Guidance fallback is active. Actual weather-triggered email delivery remains unverified; shared SNS cleanup is manual; timeline synchronization, trend verification, and chart spacing are deferred.
 
+Submission UX update: the dashboard now provides live, data-status-aware leave-home guidance and a direct trip-notification CTA.
+
 Final quality gate
 This should not become another feature-generation phase.
 
