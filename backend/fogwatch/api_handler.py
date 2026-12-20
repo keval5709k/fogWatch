@@ -226,6 +226,8 @@ def handler(
             notification_message = (
                 "Check your email to confirm SNS alerts for your departure airport."
                 if sub_status == "PENDING_CONFIRMATION"
+                else "Email alert confirmation could not be verified yet."
+                if sub_status == "UNKNOWN"
                 else "Email alerts confirmed."
             )
         except Exception:

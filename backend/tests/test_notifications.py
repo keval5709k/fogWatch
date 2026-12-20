@@ -39,6 +39,22 @@ class TestNotifications(unittest.TestCase):
         self.assertEqual(res["snsSubscriptionStatus"], "PENDING_CONFIRMATION")
         self.assertIsNone(res["snsSubscriptionArn"])
 
+    def test_subscription_arn_without_verification_is_unknown(self) -> None:
+        mock_sns = MagicMock()
+        mock_sns.create_topic.return_value = {
+            "TopicArn": "arn:aws:sns:ap-south-1:123:FogWatch-VIDP"
+        }
+        mock_sns.subscribe.return_value = {
+            "SubscriptionArn": "arn:aws:sns:ap-south-1:123:FogWatch-VIDP:abc-123"
+        }
+        mock_sns.get_subscription_attributes.side_effect = RuntimeError("not verifiable")
+
+        res = subscribe_trip_email(
+            "VIDP", "user@example.com", config=load_config(), sns_client=mock_sns
+        )
+        self.assertEqual(res["snsSubscriptionStatus"], "UNKNOWN")
+        self.assertIsNone(res["snsSubscriptionArn"])
+
     def test_post_trips_subscribes_and_hides_private_fields(self) -> None:
         trips_table = MagicMock()
         obs_table = MagicMock()
@@ -144,6 +160,12 @@ class TestNotifications(unittest.TestCase):
         }
         mock_sns.subscribe.return_value = {
             "SubscriptionArn": "arn:aws:sns:ap-south-1:123:FogWatch-VIDP:abc-123"
+        }
+        mock_sns.get_subscription_attributes.return_value = {
+            "Attributes": {
+                "SubscriptionArn": "arn:aws:sns:ap-south-1:123:FogWatch-VIDP:abc-123",
+                "PendingConfirmation": "false",
+            }
         }
         res = subscribe_trip_email(
             "VIDP", "user@example.com", config=load_config(), sns_client=mock_sns

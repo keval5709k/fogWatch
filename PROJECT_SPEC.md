@@ -191,3 +191,6 @@ The **historical risk timeline** is the centerpiece of the main airport dashboar
 - Unit tests with mocked AWS clients
 - Environment-driven configuration
 - Production test mode disabled
+
+
+<!-- Trip deletion does not automatically unsubscribe passengers from SNS. Record this in the final project documentation. -->

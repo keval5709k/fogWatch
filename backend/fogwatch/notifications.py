@@ -72,14 +72,26 @@ def subscribe_trip_email(
         ReturnSubscriptionArn=True,
     )
     raw_arn = resp.get("SubscriptionArn")
-    is_confirmed = (
-        isinstance(raw_arn, str)
-        and raw_arn.startswith("arn:")
-        and "pending" not in raw_arn.lower()
-    )
+    if not isinstance(raw_arn, str) or "pending" in raw_arn.lower():
+        return {
+            "snsSubscriptionArn": None,
+            "snsSubscriptionStatus": "PENDING_CONFIRMATION",
+        }
+
+    # An ARN returned by Subscribe is not confirmation evidence. This can occur
+    # for an existing subscription, so verify its SNS attributes before storing it.
+    try:
+        attributes = client.get_subscription_attributes(SubscriptionArn=raw_arn).get("Attributes", {})
+        is_confirmed = (
+            isinstance(attributes, dict)
+            and attributes.get("SubscriptionArn") == raw_arn
+            and str(attributes.get("PendingConfirmation", "true")).lower() == "false"
+        )
+    except Exception:
+        is_confirmed = False
     return {
         "snsSubscriptionArn": raw_arn if is_confirmed else None,
-        "snsSubscriptionStatus": "CONFIRMED" if is_confirmed else "PENDING_CONFIRMATION",
+        "snsSubscriptionStatus": "CONFIRMED" if is_confirmed else "UNKNOWN",
     }
 
 

@@ -81,7 +81,7 @@ Production test mode is always disabled in `config.py` (`test_mode_enabled=False
 ### API Lambda Role (`fogwatch-api-role`)
 Attach `AWSLambdaBasicExecutionRole` plus an inline policy granting:
 - **DynamoDB:** `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `Query` on `FogWatchTrips` and `FogWatchObservations` (including `FogWatchTrips/index/status-nextCheckAt-index`).
-- **SNS:** `CreateTopic`, `Subscribe` on `arn:aws:sns:ap-south-1:<ACCOUNT_ID>:FogWatch-*`.
+- **SNS:** `CreateTopic`, `Subscribe` on `arn:aws:sns:ap-south-1:<ACCOUNT_ID>:FogWatch-*`; `GetSubscriptionAttributes` on `arn:aws:sns:ap-south-1:<ACCOUNT_ID>:FogWatch-*:*` to verify confirmation before recording `CONFIRMED`.
 - **Bedrock:** `bedrock:InvokeModel` on the selected APAC Amazon Nova Micro inference profile ARN and underlying foundation model ARN.
 
 ### Monitor Lambda Role (`fogwatch-monitor-role`)
